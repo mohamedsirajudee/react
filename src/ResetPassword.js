@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FaEye, FaEyeSlash, FaUser, FaEnvelope } from "react-icons/fa";
 import api from "./api";
-import Swal from "sweetalert2"; // Import SweetAlert2
+import Swal from "sweetalert2"; 
 
 function ResetPassword({ setPage }) {
   const [username, setUsername] = useState("");
@@ -12,7 +12,6 @@ function ResetPassword({ setPage }) {
   const [showNewPassword, setShowNewPassword] = useState(false);
 
   const handleReset = async () => {
-    // Reset any previous alerts
     Swal.close();
 
     if (!username || !email || !oldPassword || !newPassword) {
@@ -25,7 +24,6 @@ function ResetPassword({ setPage }) {
     }
     
     try {
-      // Make the API call to reset password
       await api.post("reset-password/", {
         username,
         email,
@@ -33,17 +31,14 @@ function ResetPassword({ setPage }) {
         new_password: newPassword,
       });
 
-      // Show success message
       Swal.fire({
         icon: "success",
         title: "Password Changed Successfully!",
         text: "Your password has been updated.",
       });
-
-      // After a brief delay, redirect to the login page
       setTimeout(() => setPage("login"), 1500);
     } catch (err) {
-      // Show error message in case of failure
+
       Swal.fire({
         icon: "error",
         title: "Failed to reset password",
