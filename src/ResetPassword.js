@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FaEye, FaEyeSlash, FaUser, FaEnvelope } from "react-icons/fa";
 import api from "./api";
+import Swal from "sweetalert2"; // Import SweetAlert2
 
 function ResetPassword({ setPage }) {
   const [username, setUsername] = useState("");
@@ -9,28 +10,45 @@ function ResetPassword({ setPage }) {
   const [newPassword, setNewPassword] = useState("");
   const [showOldPassword, setShowOldPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
 
   const handleReset = async () => {
-    setError("");
-    setMessage("");
+    // Reset any previous alerts
+    Swal.close();
 
     if (!username || !email || !oldPassword || !newPassword) {
-      setError("All fields are required");
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "All fields are required",
+      });
       return;
     }
+    
     try {
+      // Make the API call to reset password
       await api.post("reset-password/", {
         username,
         email,
         old_password: oldPassword,
         new_password: newPassword,
       });
-      setMessage("Password changed successfully!");
+
+      // Show success message
+      Swal.fire({
+        icon: "success",
+        title: "Password Changed Successfully!",
+        text: "Your password has been updated.",
+      });
+
+      // After a brief delay, redirect to the login page
       setTimeout(() => setPage("login"), 1500);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to reset password");
+      // Show error message in case of failure
+      Swal.fire({
+        icon: "error",
+        title: "Failed to reset password",
+        text: err.response?.data?.message || "An error occurred while resetting the password.",
+      });
     }
   };
 
@@ -54,11 +72,11 @@ function ResetPassword({ setPage }) {
           justifyContent: "center",
           alignItems: "center",
           padding: "40px",
-          backgroundColor: "#050431",
+          backgroundColor: "#4745a7",
         }}
       >
         <div style={{ width: "100%", maxWidth: "400px" }}>
-          <h2 style={{ textAlign: "center", marginBottom: "30px", color: "#1976d2" }}>
+          <h2 style={{ textAlign: "center", marginBottom: "30px", color: "#02080e" }}>
             Reset Password
           </h2>
 
@@ -183,7 +201,7 @@ function ResetPassword({ setPage }) {
             style={{
               width: "100%",
               height: "45px",
-              backgroundColor: "#1976d2",
+              backgroundColor: "#02080e",
               color: "#fff",
               border: "none",
               borderRadius: "5px",
@@ -202,7 +220,7 @@ function ResetPassword({ setPage }) {
               width: "100%",
               background: "none",
               border: "none",
-              color: "#1976d2",
+              color: "#02080e",
               cursor: "pointer",
               textDecoration: "underline",
               fontSize: "16px",
@@ -211,14 +229,6 @@ function ResetPassword({ setPage }) {
           >
             Back to Login
           </button>
-
-          {/* Messages */}
-          {message && (
-            <p style={{ color: "green", textAlign: "center", marginTop: "10px" }}>{message}</p>
-          )}
-          {error && (
-            <p style={{ color: "red", textAlign: "center", marginTop: "10px" }}>{error}</p>
-          )}
         </div>
       </div>
     </div>
